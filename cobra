@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA COUNTER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen font-sans">
+    <!-- Schermata Iniziale -->
+    <div id="homeScreen" class="min-h-screen flex flex-col items-center justify-center p-8">
+        <h1 class="text-6xl md:text-8xl font-bold text-white mb-12 text-center tracking-wider drop-shadow-lg">
+            AURA COUNTER
+        </h1>
+        <div class="flex flex-col gap-4">
+            <button onclick="showLoginScreen()" class="bg-white text-purple-700 px-12 py-4 rounded-full text-2xl font-bold hover:bg-purple-100 transition-all duration-300 pulse-animation card-shadow">
+                ACCEDI
+            </button>
+            <button onclick="showRegisterScreen()" class="bg-purple-600 text-white px-12 py-4 rounded-full text-2xl font-bold hover:bg-purple-700 transition-all duration-300 card-shadow border-2 border-white">
+                REGISTRATI
+            </button>
+        </div>
+    </div>
+
+    <!-- Schermata Login -->
+    <div id="loginScreen" class="hidden min-h-screen flex flex-col items-center justify-center p-8">
+        <div class="bg-white rounded-lg p-8 card-shadow max-w-md w-full">
+            <h2 class="text-3xl font-bold text-center mb-8 text-purple-600">🔐 Accedi</h2>
+            
+            <div class="mb-6">
+                <label class="block text-lg font-semibold mb-2">Nome Utente:</label>
+                <input type="text" id="loginUsername" placeholder="Inserisci il tuo nome utente" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg focus:border-purple-500 focus:outline-none">
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-lg font-semibold mb-2">Password:</label>
+                <input type="password" id="loginPassword" placeholder="Inserisci la tua password" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg focus:border-purple-500 focus:outline-none">
+            </div>
+            
+            <div id="loginError" class="hidden text-red-600 text-center mb-4 font-semibold"></div>
+            
+            <button onclick="loginUser()" class="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-colors mb-4">
+                ACCEDI
+            </button>
+            
+            <div class="text-center">
+                <button onclick="showHomeScreen()" class="text-gray-500 hover:text-gray-700 transition-colors">← Torna Indietro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schermata Registrazione -->
+    <div id="registerScreen" class="hidden min-h-screen flex flex-col items-center justify-center p-8">
+        <div class="bg-white rounded-lg p-8 card-shadow max-w-md w-full">
+            <h2 class="text-3xl font-bold text-center mb-8 text-green-600">📝 Registrati</h2>
+            
+            <div class="mb-6">
+                <label class="block text-lg font-semibold mb-2">Nome Utente:</label>
+                <input type="text" id="registerUsername" placeholder="Scegli un nome utente" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg focus:border-purple-500 focus:outline-none">
+                <p class="text-sm text-gray-500 mt-1">Minimo 3 caratteri, solo lettere e numeri</p>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-lg font-semibold mb-2">Password:</label>
+                <input type="password" id="registerPassword" placeholder="Crea una password" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg focus:border-purple-500 focus:outline-none">
+                <p class="text-sm text-gray-500 mt-1">Minimo 6 caratteri</p>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-lg font-semibold mb-2">Conferma Password:</label>
+                <input type="password" id="confirmPassword" placeholder="Ripeti la password" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg focus:border-purple-500 focus:outline-none">
+            </div>
+            
+            <div id="registerError" class="hidden text-red-600 text-center mb-4 font-semibold"></div>
+            <div id="registerSuccess" class="hidden text-green-600 text-center mb-4 font-semibold"></div>
+            
+            <button onclick="registerUser()" class="w-full bg-green-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-green-700 transition-colors mb-4">
+                REGISTRATI
+            </button>
+            
+            <div class="text-center">
+                <button onclick="showHomeScreen()" class="text-gray-500 hover:text-gray-700 transition-colors">← Torna Indietro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schermata Gruppi -->
+    <div id="groupsScreen" class="hidden min-h-screen p-6">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header con profilo utente -->
+            <div class="bg-white rounded-lg p-4 mb-6 card-shadow flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Benvenuto, <span id="currentUsername"></span>! 👋</h2>
+                    <p class="text-gray-600">✅ Account salvato automaticamente - Accesso rapido attivo</p>
+                </div>
+                <button onclick="logoutUser()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                    Esci
+                </button>
+            </div>
+            
+            <h2 class="text-4xl font-bold text-white mb-8 text-center">I Tuoi Gruppi</h2>
+            
+            <!-- Bottone Crea Nuovo Gruppo -->
+            <div class="bg-white rounded-lg p-4 mb-4 card-shadow flex items-center cursor-pointer hover:bg-gray-50 transition-colors" onclick="showCreateGroupScreen()">
+                <div class="bg-green-500 text-white rounded-full w-12 h-12 flex items-center justify-center text-2xl font-bold mr-4">+</div>
+                <span class="text-xl font-semibold text-gray-800">Crea nuovo gruppo</span>
+            </div>
+
+            <!-- Lista Gruppi -->
+            <div id="groupsList"></div>
+        </div>
+    </div>
+
+    <!-- Schermata Creazione Gruppo -->
+    <div id="createGroupScreen" class="hidden min-h-screen p-6">
+        <div class="max-w-2xl mx-auto">
+            <!-- Step 1: Nome Gruppo -->
+            <div id="step1" class="bg-white rounded-lg p-8 card-shadow">
+                <h3 class="text-2xl font-bold mb-6 text-center">Passaggio 1: Nome del Gruppo</h3>
+                <input type="text" id="groupName" placeholder="Inserisci il nome del gruppo" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg mb-6 focus:border-purple-500 focus:outline-none">
+                <button onclick="nextStep()" class="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-colors">Avanti</button>
+            </div>
+
+            <!-- Step 2: Giocatori -->
+            <div id="step2" class="hidden bg-white rounded-lg p-8 card-shadow">
+                <h3 class="text-2xl font-bold mb-6 text-center">Passaggio 2: Giocatori</h3>
+                <div id="playersList" class="mb-6">
+                    <div class="flex items-center mb-4">
+                        <input type="text" placeholder="Nome giocatore" class="flex-1 p-3 border-2 border-gray-300 rounded-lg mr-4 focus:border-purple-500 focus:outline-none">
+                        <input type="number" value="500" class="w-24 p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                    </div>
+                </div>
+                <button onclick="addPlayer()" class="bg-green-500 text-white px-4 py-2 rounded-lg mb-4 hover:bg-green-600 transition-colors">+ Aggiungi Giocatore</button>
+                <div class="flex gap-4">
+                    <button onclick="prevStep()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg text-lg font-semibold hover:bg-gray-600 transition-colors">Indietro</button>
+                    <button onclick="nextStep()" class="flex-1 bg-purple-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-colors">Avanti</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Data Fine Stagione -->
+            <div id="step3" class="hidden bg-white rounded-lg p-8 card-shadow">
+                <h3 class="text-2xl font-bold mb-6 text-center">Passaggio 3: Fine Stagione</h3>
+                <label class="block text-lg font-semibold mb-2">Seleziona la data di fine stagione:</label>
+                <input type="date" id="endDate" class="w-full p-4 border-2 border-gray-300 rounded-lg text-lg mb-6 focus:border-purple-500 focus:outline-none">
+                <div class="flex gap-4">
+                    <button onclick="prevStep()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg text-lg font-semibold hover:bg-gray-600 transition-colors">Indietro</button>
+                    <button onclick="createGroup()" class="flex-1 bg-green-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-green-700 transition-colors">Inizia Stagione</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schermata Classifica -->
+    <div id="leaderboardScreen" class="hidden min-h-screen p-6">
+        <div class="max-w-4xl mx-auto">
+            <button onclick="showGroupsScreen()" class="mb-4 bg-white text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-100 transition-colors">← Torna ai Gruppi</button>
+            <h2 id="groupTitle" class="text-4xl font-bold text-white mb-8 text-center"></h2>
+            
+            <!-- Classifica -->
+            <div id="leaderboard" class="bg-white rounded-lg p-6 card-shadow mb-6"></div>
+            
+            <!-- Timer -->
+            <div class="bg-white rounded-lg p-6 card-shadow mb-6 text-center">
+                <h3 class="text-xl font-bold mb-2">Tempo Rimanente</h3>
+                <div id="countdown" class="text-3xl font-bold text-purple-600"></div>
+            </div>
+
+            <!-- Bottoni flottanti -->
+            <button onclick="shareGroup()" class="fixed bottom-8 right-28 bg-blue-500 text-white rounded-full w-16 h-16 text-2xl font-bold hover:bg-blue-600 transition-colors card-shadow">📤</button>
+            <button onclick="showModifyScreen()" class="fixed bottom-8 right-8 bg-green-500 text-white rounded-full w-16 h-16 text-3xl font-bold hover:bg-green-600 transition-colors card-shadow">+</button>
+        </div>
+    </div>
+
+    <!-- Schermata Modifica Punti -->
+    <div id="modifyScreen" class="hidden min-h-screen p-6">
+        <div class="max-w-2xl mx-auto">
+            <button onclick="showLeaderboardScreen()" class="mb-4 bg-white text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-100 transition-colors">← Indietro</button>
+            <div class="bg-white rounded-lg p-8 card-shadow">
+                <h3 class="text-2xl font-bold mb-6 text-center">Seleziona Giocatore</h3>
+                <div id="playersModifyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schermata Modifica Aura -->
+    <div id="modifyAuraScreen" class="hidden min-h-screen p-6">
+        <div class="max-w-2xl mx-auto">
+            <button onclick="showModifyScreen()" class="mb-4 bg-white text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-100 transition-colors">← Indietro</button>
+            <div class="bg-white rounded-lg p-8 card-shadow">
+                <h3 id="selectedPlayerName" class="text-2xl font-bold mb-6 text-center"></h3>
+                
+                <label class="block text-lg font-semibold mb-2">Motivazione:</label>
+                <textarea id="motivation" placeholder="Inserisci la motivazione del cambiamento" class="w-full p-4 border-2 border-gray-300 rounded-lg mb-6 h-24 resize-none focus:border-purple-500 focus:outline-none"></textarea>
+                
+                <div class="grid grid-cols-5 gap-3 mb-6">
+                    <!-- Bottoni negativi -->
+                    <button onclick="selectPoints(-50)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-50</button>
+                    <button onclick="selectPoints(-45)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-45</button>
+                    <button onclick="selectPoints(-40)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-40</button>
+                    <button onclick="selectPoints(-35)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-35</button>
+                    <button onclick="selectPoints(-30)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-30</button>
+                    <button onclick="selectPoints(-25)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-25</button>
+                    <button onclick="selectPoints(-20)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-20</button>
+                    <button onclick="selectPoints(-15)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-15</button>
+                    <button onclick="selectPoints(-10)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-10</button>
+                    <button onclick="selectPoints(-5)" class="bg-red-200 text-black rounded-full w-12 h-12 font-bold hover:bg-red-300 transition-colors">-5</button>
+                    
+                    <!-- Bottoni positivi -->
+                    <button onclick="selectPoints(5)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">5</button>
+                    <button onclick="selectPoints(10)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">10</button>
+                    <button onclick="selectPoints(15)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">15</button>
+                    <button onclick="selectPoints(20)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">20</button>
+                    <button onclick="selectPoints(25)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">25</button>
+                    <button onclick="selectPoints(30)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">30</button>
+                    <button onclick="selectPoints(35)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">35</button>
+                    <button onclick="selectPoints(40)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">40</button>
+                    <button onclick="selectPoints(45)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">45</button>
+                    <button onclick="selectPoints(50)" class="bg-green-200 text-black rounded-full w-12 h-12 font-bold hover:bg-green-300 transition-colors">50</button>
+                </div>
+                
+                <button id="saveButton" onclick="saveAuraChange()" class="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-colors opacity-50 cursor-not-allowed" disabled>SALVA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schermata Cronologia Giocatore -->
+    <div id="playerHistoryScreen" class="hidden min-h-screen p-6">
+        <div class="max-w-4xl mx-auto">
+            <button onclick="showLeaderboardScreen()" class="mb-4 bg-white text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-100 transition-colors">← Torna alla Classifica</button>
+            <h2 id="playerHistoryName" class="text-4xl font-bold text-white mb-8 text-center"></h2>
+            <div id="playerHistory" class="bg-white rounded-lg p-6 card-shadow"></div>
+        </div>
+    </div>
+
+    <!-- Modale Fine Stagione -->
+    <div id="seasonEndModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-6 z-50">
+        <div class="bg-white rounded-lg p-8 max-w-2xl w-full card-shadow">
+            <h2 class="text-3xl font-bold mb-6 text-center text-purple-600">🏆 STAGIONE TERMINATA! 🏆</h2>
+            <div id="finalRanking" class="mb-6"></div>
+            <button onclick="closeSeasonEndModal()" class="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-colors">Chiudi</button>
+        </div>
+    </div>
+
+    <!-- Modale Condivisione -->
+    <div id="shareModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-6 z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full card-shadow">
+            <h2 class="text-2xl font-bold mb-6 text-center text-blue-600">📤 Condividi Gruppo</h2>
+            <p class="text-gray-600 mb-4 text-center">Condividi questo link per permettere ad altri di vedere la classifica in tempo reale:</p>
+            <div class="bg-gray-100 p-4 rounded-lg mb-4 break-all text-sm" id="shareLink"></div>
+            <div class="flex gap-3">
+                <button onclick="copyShareLink()" class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">Copia Link</button>
+                <button onclick="closeShareModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors">Chiudi</button>
+            </div>
+            <div id="copySuccess" class="hidden text-green-600 text-center mt-3 font-semibold">✓ Link copiato!</div>
+        </div>
+    </div>
+
+    <!-- Modale Conferma Eliminazione -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-6 z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full card-shadow">
+            <h2 class="text-2xl font-bold mb-6 text-center text-red-600">🗑️ Elimina Gruppo</h2>
+            <p class="text-gray-600 mb-2 text-center">Sei sicuro di voler eliminare il gruppo:</p>
+            <p class="text-xl font-bold text-center mb-6" id="deleteGroupName"></p>
+            <p class="text-red-600 text-center mb-6 text-sm">⚠️ Questa azione non può essere annullata</p>
+            <div class="flex gap-3">
+                <button onclick="confirmDeleteGroup()" class="flex-1 bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">Elimina</button>
+                <button onclick="closeDeleteConfirmModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let currentGroup = null;
+        let selectedPlayer = null;
+        let selectedPoints = null;
+        let groups = [];
+        let countdownInterval = null;
+        let currentUser = null;
+
+        // Funzioni di navigazione
+        function showHomeScreen() {
+            hideAllScreens();
+            document.getElementById('homeScreen').classList.remove('hidden');
+        }
+
+        function showLoginScreen() {
+            hideAllScreens();
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function showRegisterScreen() {
+            hideAllScreens();
+            document.getElementById('registerScreen').classList.remove('hidden');
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('registerError').classList.add('hidden');
+            document.getElementById('registerSuccess').classList.add('hidden');
+        }
+
+        function showGroupsScreen() {
+            if (!currentUser) {
+                showHomeScreen();
+                return;
+            }
+            hideAllScreens();
+            document.getElementById('groupsScreen').classList.remove('hidden');
+            document.getElementById('currentUsername').textContent = currentUser.username;
+            loadGroups();
+        }
+
+        function showCreateGroupScreen() {
+            hideAllScreens();
+            document.getElementById('createGroupScreen').classList.remove('hidden');
+            currentStep = 1;
+            showStep(1);
+        }
+
+        function showLeaderboardScreen() {
+            hideAllScreens();
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+            updateLeaderboard();
+            startCountdown();
+        }
+
+        function showModifyScreen() {
+            hideAllScreens();
+            document.getElementById('modifyScreen').classList.remove('hidden');
+            loadPlayersForModify();
+        }
+
+        function showModifyAuraScreen(playerName) {
+            hideAllScreens();
+            document.getElementById('modifyAuraScreen').classList.remove('hidden');
+            selectedPlayer = playerName;
+            document.getElementById('selectedPlayerName').textContent = playerName;
+            document.getElementById('motivation').value = '';
+            selectedPoints = null;
+            updateSaveButton();
+        }
+
+        function showPlayerHistory(playerName) {
+            hideAllScreens();
+            document.getElementById('playerHistoryScreen').classList.remove('hidden');
+            document.getElementById('playerHistoryName').textContent = playerName;
+            loadPlayerHistory(playerName);
+        }
+
+        function hideAllScreens() {
+            const screens = ['homeScreen', 'loginScreen', 'registerScreen', 'groupsScreen', 'createGroupScreen', 'leaderboardScreen', 'modifyScreen', 'modifyAuraScreen', 'playerHistoryScreen'];
+            screens.forEach(screen => {
+                document.getElementById(screen).classList.add('hidden');
+            });
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            // Ferma anche il polling dei gruppi condivisi
+            stopSharedGroupPolling();
+        }
+
+        // Funzioni per la gestione degli account
+        function registerUser() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('registerError');
+            const successDiv = document.getElementById('registerSuccess');
+            
+            // Reset messaggi
+            errorDiv.classList.add('hidden');
+            successDiv.classList.add('hidden');
+            
+            // Validazioni
+            if (!username || !password || !confirmPassword) {
+                errorDiv.textContent = 'Compila tutti i campi';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (username.length < 3) {
+                errorDiv.textContent = 'Il nome utente deve avere almeno 3 caratteri';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (!/^[a-zA-Z0-9]+$/.test(username)) {
+                errorDiv.textContent = 'Il nome utente può contenere solo lettere e numeri';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (password.length < 6) {
+                errorDiv.textContent = 'La password deve avere almeno 6 caratteri';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Le password non coincidono';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Controlla se l'utente esiste già
+            const users = JSON.parse(localStorage.getItem('auraUsers') || '[]');
+            if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+                errorDiv.textContent = 'Nome utente già esistente';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Crea il nuovo utente
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                password: password, // In un'app reale, la password dovrebbe essere hashata
+                createdAt: new Date().toISOString(),
+                groups: []
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('auraUsers', JSON.stringify(users));
+            
+            successDiv.textContent = '✓ Account creato con successo! Ora puoi accedere.';
+            successDiv.classList.remove('hidden');
+            
+            // Pulisci i campi
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            // Dopo 2 secondi, vai al login
+            setTimeout(() => {
+                showLoginScreen();
+            }, 2000);
+        }
+        
+        function loginUser() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            errorDiv.classList.add('hidden');
+            
+            if (!username || !password) {
+                errorDiv.textContent = 'Inserisci nome utente e password';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('auraUsers') || '[]');
+            const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+            
+            if (!user) {
+                errorDiv.textContent = 'Nome utente o password non corretti';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Login riuscito
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            // Carica i gruppi dell'utente
+            groups = user.groups || [];
+            
+            showGroupsScreen();
+        }
+        
+        function logoutUser() {
+            currentUser = null;
+            groups = [];
+            localStorage.removeItem('currentUser');
+            showHomeScreen();
+        }
+        
+        function saveUserData() {
+            if (!currentUser) return;
+            
+            // Aggiorna i gruppi dell'utente corrente
+            currentUser.groups = groups;
+            
+            // Aggiorna l'utente nel localStorage
+            const users = JSON.parse(localStorage.getItem('auraUsers') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('auraUsers', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+        }
+        
+        function checkAutoLogin() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    const userData = JSON.parse(savedUser);
+                    
+                    // Verifica che l'utente esista ancora nel database
+                    const users = JSON.parse(localStorage.getItem('auraUsers') || '[]');
+                    const existingUser = users.find(u => u.id === userData.id);
+                    
+                    if (existingUser) {
+                        // Carica sempre i dati più aggiornati dal database
+                        currentUser = existingUser;
+                        groups = existingUser.groups || [];
+                        
+                        // Aggiorna anche il currentUser nel localStorage con i dati più recenti
+                        localStorage.setItem('currentUser', JSON.stringify(existingUser));
+                        
+                        // Controlla le stagioni terminate
+                        groups.forEach(group => {
+                            const endDate = new Date(group.endDate);
+                            const now = new Date();
+                            
+                            if (now > endDate && !group.seasonEnded) {
+                                group.seasonEnded = true;
+                            }
+                        });
+                        
+                        // Salva eventuali aggiornamenti
+                        if (groups.some(g => g.seasonEnded && !existingUser.groups.find(eg => eg.id === g.id && eg.seasonEnded))) {
+                            saveUserData();
+                        }
+                        
+                        showGroupsScreen();
+                        return true;
+                    } else {
+                        // L'utente non esiste più, rimuovi il login salvato
+                        localStorage.removeItem('currentUser');
+                    }
+                } catch (e) {
+                    localStorage.removeItem('currentUser');
+                }
+            }
+            return false;
+        }
+
+        // Funzioni per la creazione del gruppo
+        function showStep(step) {
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`step${i}`).classList.add('hidden');
+            }
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            currentStep = step;
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                const groupName = document.getElementById('groupName').value.trim();
+                if (!groupName) {
+                    alert('Inserisci un nome per il gruppo');
+                    return;
+                }
+            } else if (currentStep === 2) {
+                const players = getPlayersFromForm();
+                if (players.length < 2) {
+                    alert('Aggiungi almeno 2 giocatori');
+                    return;
+                }
+            }
+            
+            if (currentStep < 3) {
+                showStep(currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        }
+
+        function addPlayer() {
+            const playersList = document.getElementById('playersList');
+            const newPlayer = document.createElement('div');
+            newPlayer.className = 'flex items-center mb-4';
+            newPlayer.innerHTML = `
+                <input type="text" placeholder="Nome giocatore" class="flex-1 p-3 border-2 border-gray-300 rounded-lg mr-4 focus:border-purple-500 focus:outline-none">
+                <input type="number" value="500" class="w-24 p-3 border-2 border-gray-300 rounded-lg mr-2 focus:border-purple-500 focus:outline-none">
+                <button onclick="this.parentElement.remove()" class="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 transition-colors">×</button>
+            `;
+            playersList.appendChild(newPlayer);
+        }
+
+        function getPlayersFromForm() {
+            const playerInputs = document.querySelectorAll('#playersList > div');
+            const players = [];
+            
+            playerInputs.forEach(div => {
+                const nameInput = div.querySelector('input[type="text"]');
+                const auraInput = div.querySelector('input[type="number"]');
+                
+                if (nameInput && auraInput && nameInput.value.trim()) {
+                    players.push({
+                        name: nameInput.value.trim(),
+                        aura: parseInt(auraInput.value) || 500,
+                        history: []
+                    });
+                }
+            });
+            
+            return players;
+        }
+
+        function createGroup() {
+            const groupName = document.getElementById('groupName').value.trim();
+            const players = getPlayersFromForm();
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!groupName || players.length < 2 || !endDate) {
+                alert('Completa tutti i campi');
+                return;
+            }
+
+            const newGroup = {
+                id: Date.now(),
+                name: groupName,
+                players: players,
+                endDate: endDate,
+                created: new Date().toISOString()
+            };
+
+            groups.push(newGroup);
+            saveUserData(); // Salva i dati dell'utente
+            
+            currentGroup = newGroup;
+            syncSharedGroup(); // Rendi il gruppo condivisibile
+            showLeaderboardScreen();
+        }
+
+        // Funzioni per la gestione dei gruppi
+        function loadGroups() {
+            const groupsList = document.getElementById('groupsList');
+            groupsList.innerHTML = '';
+            
+            groups.forEach(group => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'bg-white rounded-lg p-4 mb-4 card-shadow cursor-pointer hover:bg-gray-50 transition-colors relative';
+                groupDiv.dataset.groupId = group.id;
+                
+                let pressTimer;
+                let deleteButton;
+                
+                // Eventi per la pressione prolungata
+                groupDiv.addEventListener('mousedown', (e) => {
+                    if (e.target.closest('.delete-btn')) return;
+                    pressTimer = setTimeout(() => {
+                        showDeleteButton(groupDiv, group);
+                    }, 4000);
+                });
+                
+                groupDiv.addEventListener('mouseup', () => {
+                    clearTimeout(pressTimer);
+                });
+                
+                groupDiv.addEventListener('mouseleave', () => {
+                    clearTimeout(pressTimer);
+                });
+                
+                // Eventi touch per mobile
+                groupDiv.addEventListener('touchstart', (e) => {
+                    if (e.target.closest('.delete-btn')) return;
+                    pressTimer = setTimeout(() => {
+                        showDeleteButton(groupDiv, group);
+                    }, 4000);
+                });
+                
+                groupDiv.addEventListener('touchend', () => {
+                    clearTimeout(pressTimer);
+                });
+                
+                groupDiv.onclick = (e) => {
+                    if (e.target.closest('.delete-btn')) return;
+                    if (!groupDiv.querySelector('.delete-btn')) {
+                        currentGroup = group;
+                        showLeaderboardScreen();
+                    }
+                };
+                
+                const endDate = new Date(group.endDate);
+                const now = new Date();
+                const isExpired = now > endDate;
+                
+                groupDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${group.name}</h3>
+                            <p class="text-gray-600">${group.players.length} giocatori</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500">Fine: ${endDate.toLocaleDateString('it-IT')}</p>
+                            ${isExpired ? '<span class="text-red-500 font-bold">TERMINATA</span>' : '<span class="text-green-500 font-bold">ATTIVA</span>'}
+                        </div>
+                    </div>
+                `;
+                
+                groupsList.appendChild(groupDiv);
+            });
+        }
+        
+        function showDeleteButton(groupDiv, group) {
+            // Rimuovi eventuali altri bottoni di eliminazione
+            document.querySelectorAll('.delete-btn').forEach(btn => btn.remove());
+            
+            const deleteBtn = document.createElement('div');
+            deleteBtn.className = 'delete-btn absolute right-2 top-1/2 transform -translate-y-1/2 bg-red-500 text-white w-10 h-10 rounded flex items-center justify-center cursor-pointer hover:bg-red-600 transition-colors';
+            deleteBtn.innerHTML = '🗑️';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                showDeleteConfirmModal(group);
+            };
+            
+            groupDiv.appendChild(deleteBtn);
+            
+            // Rimuovi il bottone dopo 5 secondi se non viene cliccato
+            setTimeout(() => {
+                if (deleteBtn.parentNode) {
+                    deleteBtn.remove();
+                }
+            }, 5000);
+        }
+        
+        function showDeleteConfirmModal(group) {
+            document.getElementById('deleteGroupName').textContent = group.name;
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+            document.getElementById('deleteConfirmModal').dataset.groupId = group.id;
+        }
+        
+        function confirmDeleteGroup() {
+            const groupId = parseInt(document.getElementById('deleteConfirmModal').dataset.groupId);
+            
+            // Rimuovi il gruppo dall'array
+            groups = groups.filter(g => g.id !== groupId);
+            saveUserData(); // Salva i dati dell'utente
+            
+            // Rimuovi anche dai gruppi condivisi
+            const sharedGroups = JSON.parse(localStorage.getItem('sharedAuraGroups') || '[]');
+            const updatedSharedGroups = sharedGroups.filter(g => g.id !== groupId);
+            localStorage.setItem('sharedAuraGroups', JSON.stringify(updatedSharedGroups));
+            
+            closeDeleteConfirmModal();
+            loadGroups(); // Ricarica la lista
+        }
+        
+        function closeDeleteConfirmModal() {
+            document.getElementById('deleteConfirmModal').classList.add('hidden');
+            // Rimuovi tutti i bottoni di eliminazione visibili
+            document.querySelectorAll('.delete-btn').forEach(btn => btn.remove());
+        }
+
+        // Funzioni per la classifica
+        function updateLeaderboard() {
+            if (!currentGroup) return;
+            
+            document.getElementById('groupTitle').textContent = currentGroup.name;
+            
+            const sortedPlayers = [...currentGroup.players].sort((a, b) => b.aura - a.aura);
+            const leaderboard = document.getElementById('leaderboard');
+            
+            leaderboard.innerHTML = '<h3 class="text-2xl font-bold mb-4 text-center">🏆 Classifica 🏆</h3>';
+            
+            sortedPlayers.forEach((player, index) => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'flex justify-between items-center p-4 border-b border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors';
+                playerDiv.onclick = () => showPlayerHistory(player.name);
+                
+                let medal = '';
+                if (index === 0) medal = '🥇';
+                else if (index === 1) medal = '🥈';
+                else if (index === 2) medal = '🥉';
+                
+                playerDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="text-2xl mr-3">${medal}</span>
+                        <div>
+                            <span class="text-xl font-bold">${index + 1}. ${player.name}</span>
+                        </div>
+                    </div>
+                    <span class="text-2xl font-bold text-purple-600">${player.aura}</span>
+                `;
+                
+                leaderboard.appendChild(playerDiv);
+            });
+        }
+
+        function startCountdown() {
+            if (!currentGroup) return;
+            
+            const endDate = new Date(currentGroup.endDate);
+            
+            countdownInterval = setInterval(() => {
+                const now = new Date();
+                const timeLeft = endDate - now;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    showSeasonEndModal();
+                    return;
+                }
+                
+                const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                document.getElementById('countdown').textContent = 
+                    `${days}g ${hours}h ${minutes}m ${seconds}s`;
+            }, 1000);
+        }
+
+        // Funzioni per la modifica dei punti
+        function loadPlayersForModify() {
+            if (!currentGroup) return;
+            
+            const sortedPlayers = [...currentGroup.players].sort((a, b) => b.aura - a.aura);
+            const playersModifyList = document.getElementById('playersModifyList');
+            playersModifyList.innerHTML = '';
+            
+            sortedPlayers.forEach(player => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'p-4 border-b border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors';
+                playerDiv.onclick = () => showModifyAuraScreen(player.name);
+                
+                playerDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-xl font-semibold">${player.name}</span>
+                        <span class="text-lg font-bold text-purple-600">${player.aura}</span>
+                    </div>
+                `;
+                
+                playersModifyList.appendChild(playerDiv);
+            });
+        }
+
+        function selectPoints(points) {
+            selectedPoints = points;
+            
+            // Reset tutti i bottoni
+            document.querySelectorAll('#modifyAuraScreen button[onclick^="selectPoints"]').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-blue-500');
+            });
+            
+            // Evidenzia il bottone selezionato
+            event.target.classList.add('ring-4', 'ring-blue-500');
+            
+            updateSaveButton();
+        }
+
+        function updateSaveButton() {
+            const motivation = document.getElementById('motivation').value.trim();
+            const saveButton = document.getElementById('saveButton');
+            
+            if (motivation && selectedPoints !== null) {
+                saveButton.disabled = false;
+                saveButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                saveButton.disabled = true;
+                saveButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function saveAuraChange() {
+            if (!selectedPlayer || selectedPoints === null) return;
+            
+            const motivation = document.getElementById('motivation').value.trim();
+            if (!motivation) return;
+            
+            // Trova il giocatore e aggiorna i punti
+            const player = currentGroup.players.find(p => p.name === selectedPlayer);
+            if (player) {
+                const oldAura = player.aura;
+                player.aura += selectedPoints;
+                
+                // Aggiungi alla cronologia
+                player.history.push({
+                    date: new Date().toISOString(),
+                    change: selectedPoints,
+                    motivation: motivation,
+                    oldAura: oldAura,
+                    newAura: player.aura
+                });
+                
+                // Salva i dati dell'utente
+                const groupIndex = groups.findIndex(g => g.id === currentGroup.id);
+                if (groupIndex !== -1) {
+                    groups[groupIndex] = currentGroup;
+                    saveUserData();
+                }
+                
+                // Sincronizza anche nello storage condiviso
+                syncSharedGroup();
+            }
+            
+            showLeaderboardScreen();
+        }
+
+        // Funzioni per la cronologia
+        function loadPlayerHistory(playerName) {
+            const player = currentGroup.players.find(p => p.name === playerName);
+            if (!player) return;
+            
+            const historyDiv = document.getElementById('playerHistory');
+            historyDiv.innerHTML = '<h3 class="text-2xl font-bold mb-4 text-center">Cronologia Aura</h3>';
+            
+            if (player.history.length === 0) {
+                historyDiv.innerHTML += '<p class="text-center text-gray-500">Nessuna modifica ancora registrata</p>';
+                return;
+            }
+            
+            // Ordina per data (più recente prima)
+            const sortedHistory = [...player.history].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedHistory.forEach(entry => {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = 'p-4 border-b border-gray-200';
+                
+                const date = new Date(entry.date).toLocaleString('it-IT');
+                const changeColor = entry.change > 0 ? 'text-green-600' : 'text-red-600';
+                const changeSign = entry.change > 0 ? '+' : '';
+                
+                entryDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm text-gray-500">${date}</span>
+                        <span class="font-bold ${changeColor}">${changeSign}${entry.change}</span>
+                    </div>
+                    <p class="text-gray-800 mb-2">${entry.motivation}</p>
+                    <div class="text-sm text-gray-600">
+                        ${entry.oldAura} → ${entry.newAura}
+                    </div>
+                `;
+                
+                historyDiv.appendChild(entryDiv);
+            });
+        }
+
+        // Modale fine stagione
+        function showSeasonEndModal() {
+            const modal = document.getElementById('seasonEndModal');
+            const finalRanking = document.getElementById('finalRanking');
+            
+            const sortedPlayers = [...currentGroup.players].sort((a, b) => b.aura - a.aura);
+            
+            finalRanking.innerHTML = '<h3 class="text-xl font-bold mb-4 text-center">Classifica Finale</h3>';
+            
+            sortedPlayers.forEach((player, index) => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'flex justify-between items-center p-3 border-b border-gray-200';
+                
+                let medal = '';
+                if (index === 0) medal = '🥇 VINCITORE!';
+                else if (index === 1) medal = '🥈';
+                else if (index === 2) medal = '🥉';
+                else medal = `${index + 1}°`;
+                
+                playerDiv.innerHTML = `
+                    <span class="font-bold">${medal} ${player.name}</span>
+                    <span class="font-bold text-purple-600">${player.aura}</span>
+                `;
+                
+                finalRanking.appendChild(playerDiv);
+            });
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeSeasonEndModal() {
+            document.getElementById('seasonEndModal').classList.add('hidden');
+        }
+
+        // Event listeners
+        document.getElementById('motivation').addEventListener('input', updateSaveButton);
+
+        // Funzioni per la condivisione
+        function shareGroup() {
+            if (!currentGroup) return;
+            
+            // Salva il gruppo nello storage condiviso globale con un ID univoco
+            const shareId = `shared_${currentGroup.id}_${Date.now()}`;
+            const sharedGroupData = {
+                ...currentGroup,
+                shareId: shareId,
+                sharedAt: new Date().toISOString(),
+                originalId: currentGroup.id
+            };
+            
+            // Salva nel localStorage condiviso
+            const globalSharedGroups = JSON.parse(localStorage.getItem('globalSharedGroups') || '[]');
+            globalSharedGroups.push(sharedGroupData);
+            localStorage.setItem('globalSharedGroups', JSON.stringify(globalSharedGroups));
+            
+            // Crea un link condivisibile con l'ID di condivisione
+            const shareUrl = `${window.location.origin}${window.location.pathname}?shared=${shareId}`;
+            document.getElementById('shareLink').textContent = shareUrl;
+            document.getElementById('shareModal').classList.remove('hidden');
+        }
+
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink').textContent;
+            
+            // Copia il link negli appunti
+            navigator.clipboard.writeText(shareLink).then(() => {
+                document.getElementById('copySuccess').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('copySuccess').classList.add('hidden');
+                }, 2000);
+            }).catch(() => {
+                // Fallback per browser che non supportano clipboard API
+                const textArea = document.createElement('textarea');
+                textArea.value = shareLink;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                document.getElementById('copySuccess').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('copySuccess').classList.add('hidden');
+                }, 2000);
+            });
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.add('hidden');
+        }
+
+        // Funzione per caricare un gruppo condiviso
+        function loadSharedGroup() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const shareId = urlParams.get('shared');
+            const groupId = urlParams.get('group');
+            
+            // Priorità al nuovo sistema di condivisione
+            if (shareId) {
+                const globalSharedGroups = JSON.parse(localStorage.getItem('globalSharedGroups') || '[]');
+                const sharedGroup = globalSharedGroups.find(g => g.shareId === shareId);
+                
+                if (sharedGroup) {
+                    // Crea una copia del gruppo per la visualizzazione
+                    currentGroup = {
+                        id: sharedGroup.originalId,
+                        name: sharedGroup.name + ' (Condiviso)',
+                        players: sharedGroup.players,
+                        endDate: sharedGroup.endDate,
+                        created: sharedGroup.created,
+                        isSharedView: true,
+                        shareId: shareId
+                    };
+                    
+                    // Avvia il polling per aggiornamenti in tempo reale
+                    startSharedGroupPolling(shareId);
+                    showLeaderboardScreen();
+                    return true;
+                }
+            }
+            
+            // Fallback al vecchio sistema
+            if (groupId) {
+                let sharedGroup = groups.find(g => g.id == groupId);
+                
+                if (!sharedGroup) {
+                    const sharedGroups = JSON.parse(localStorage.getItem('sharedAuraGroups') || '[]');
+                    sharedGroup = sharedGroups.find(g => g.id == groupId);
+                    
+                    if (sharedGroup) {
+                        if (!groups.find(g => g.id == groupId)) {
+                            groups.push(sharedGroup);
+                            localStorage.setItem('auraGroups', JSON.stringify(groups));
+                        }
+                    }
+                }
+                
+                if (sharedGroup) {
+                    currentGroup = sharedGroup;
+                    showLeaderboardScreen();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Funzione per sincronizzare i gruppi condivisi
+        function syncSharedGroup() {
+            if (!currentGroup) return;
+            
+            // Salva nel vecchio sistema per compatibilità
+            const sharedGroups = JSON.parse(localStorage.getItem('sharedAuraGroups') || '[]');
+            const existingIndex = sharedGroups.findIndex(g => g.id === currentGroup.id);
+            
+            if (existingIndex !== -1) {
+                sharedGroups[existingIndex] = currentGroup;
+            } else {
+                sharedGroups.push(currentGroup);
+            }
+            
+            localStorage.setItem('sharedAuraGroups', JSON.stringify(sharedGroups));
+            
+            // Aggiorna anche tutti i gruppi condivisi globalmente che hanno lo stesso originalId
+            const globalSharedGroups = JSON.parse(localStorage.getItem('globalSharedGroups') || '[]');
+            let updated = false;
+            
+            globalSharedGroups.forEach((sharedGroup, index) => {
+                if (sharedGroup.originalId === currentGroup.id) {
+                    globalSharedGroups[index] = {
+                        ...sharedGroup,
+                        players: currentGroup.players,
+                        name: currentGroup.name,
+                        endDate: currentGroup.endDate,
+                        lastUpdated: new Date().toISOString()
+                    };
+                    updated = true;
+                }
+            });
+            
+            if (updated) {
+                localStorage.setItem('globalSharedGroups', JSON.stringify(globalSharedGroups));
+            }
+        }
+        
+        // Funzione per il polling in tempo reale dei gruppi condivisi
+        let sharedGroupPollingInterval = null;
+        
+        function startSharedGroupPolling(shareId) {
+            // Ferma eventuali polling precedenti
+            if (sharedGroupPollingInterval) {
+                clearInterval(sharedGroupPollingInterval);
+            }
+            
+            sharedGroupPollingInterval = setInterval(() => {
+                const globalSharedGroups = JSON.parse(localStorage.getItem('globalSharedGroups') || '[]');
+                const updatedGroup = globalSharedGroups.find(g => g.shareId === shareId);
+                
+                if (updatedGroup && currentGroup && currentGroup.shareId === shareId) {
+                    // Controlla se ci sono stati aggiornamenti
+                    const currentPlayersJson = JSON.stringify(currentGroup.players);
+                    const updatedPlayersJson = JSON.stringify(updatedGroup.players);
+                    
+                    if (currentPlayersJson !== updatedPlayersJson) {
+                        // Aggiorna i dati del gruppo corrente
+                        currentGroup.players = updatedGroup.players;
+                        currentGroup.name = updatedGroup.name + ' (Condiviso)';
+                        currentGroup.endDate = updatedGroup.endDate;
+                        
+                        // Aggiorna la visualizzazione
+                        updateLeaderboard();
+                    }
+                }
+            }, 2000); // Controlla ogni 2 secondi
+        }
+        
+        function stopSharedGroupPolling() {
+            if (sharedGroupPollingInterval) {
+                clearInterval(sharedGroupPollingInterval);
+                sharedGroupPollingInterval = null;
+            }
+        }
+
+        // Inizializzazione dell'app
+        window.addEventListener('load', () => {
+            // Prima controlla se c'è un gruppo condiviso da caricare
+            if (!loadSharedGroup()) {
+                // Se non c'è un gruppo condiviso, controlla il login automatico
+                if (!checkAutoLogin()) {
+                    // Se non c'è un utente loggato, mostra la home
+                    showHomeScreen();
+                }
+            }
+        });
+        
+        // Event listeners per i form di login/registrazione
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const activeScreen = document.querySelector('div:not(.hidden)');
+                if (activeScreen && activeScreen.id === 'loginScreen') {
+                    loginUser();
+                } else if (activeScreen && activeScreen.id === 'registerScreen') {
+                    registerUser();
+                }
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9893b46041dfee71',t:'MTc1OTU3MDY4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
